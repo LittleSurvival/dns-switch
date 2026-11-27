@@ -14,8 +14,10 @@ if ((Test-Path $base) -or (Test-Path $settings) -or (Test-Path $link) -or (Test-
     throw 'Smoke testing requires a profile without an existing DNS Switch installation.'
 }
 function Invoke-Setup([string]$Path) {
-    $process = Start-Process -FilePath $Path -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -PassThru -WindowStyle Hidden
+    $log = Join-Path $env:TEMP ('DnsSwitch-' + [guid]::NewGuid() + '.log')
+    $process = Start-Process -FilePath $Path -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=`"$log`"" -PassThru -WindowStyle Hidden
     if (!$process.WaitForExit(180000) -or $process.ExitCode -ne 0) { throw "Installer failed: $Path ($($process.ExitCode))" }
+    Get-Content -LiteralPath $log -Tail 15
 }
 function Stop-TestTray {
     for ($i=0; $i -lt 60; $i++) {
@@ -46,5 +48,6 @@ if ((Get-FileHash $settings).Hash -ne $savedHash -or (Get-Startup)) { throw 'Upg
 Set-ItemProperty -LiteralPath $runKey -Name 'DNS Switch' -Value $expectedStartup
 Invoke-Setup (Join-Path $base 'unins000.exe')
 foreach ($path in @($exe,$link,$uninstallKey)) { if (Test-Path $path) { throw "Uninstall left $path" } }
-if ((Get-Startup) -or (Get-FileHash $settings).Hash -ne $savedHash) { throw 'Uninstall did not clean up correctly.' }
+if (Get-Startup) { throw "Uninstall left a startup command: $(Get-Startup)" }
+if ((Get-FileHash $settings).Hash -ne $savedHash) { throw 'Uninstall changed user preferences.' }
 Write-Host 'Install, background launch, upgrade, and uninstall passed.'

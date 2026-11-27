@@ -163,4 +163,10 @@ public static class Startup
         if (enable) key.SetValue("DNS Switch", "\"" + Environment.ProcessPath + "\" --background");
         else key.DeleteValue("DNS Switch", false);
     }
+    public static void RemoveIfCurrentExecutable()
+    {
+        using var key = Registry.CurrentUser.OpenSubKey(Key, writable: true);
+        if (string.Equals(key?.GetValue("DNS Switch") as string, "\"" + Environment.ProcessPath + "\" --background", StringComparison.OrdinalIgnoreCase))
+            key!.DeleteValue("DNS Switch", false);
+    }
 }

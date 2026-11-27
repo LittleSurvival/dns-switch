@@ -32,6 +32,7 @@ public static class Program
                 var state = Control.Load();
                 if (state.Pending || state.Owned.Length != 0)
                     Control.Apply(state, state.Profile, false).GetAwaiter().GetResult();
+                Startup.RemoveIfCurrentExecutable();
             }
             else Run();
             return 0;

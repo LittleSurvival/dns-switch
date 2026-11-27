@@ -53,7 +53,7 @@ end;
 procedure CurUninstallStepChanged(Step: TUninstallStep);
 var
   ExitCode: Integer;
-  AppExe, Command: String;
+  AppExe: String;
 begin
   AppExe := ExpandConstant('{app}\DnsSwitch.exe');
   if (Step = usUninstall) and FileExists(AppExe) then
@@ -65,8 +65,4 @@ begin
       Abort;
     end;
   end;
-  if Step = usPostUninstall then
-    if RegQueryStringValue(HKCU, RunKey, 'DNS Switch', Command) then
-      if CompareText(Command, '"' + AppExe + '" --background') = 0 then
-        RegDeleteValue(HKCU, RunKey, 'DNS Switch');
 end;
