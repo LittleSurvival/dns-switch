@@ -7,7 +7,9 @@ $settings = Join-Path $env:LOCALAPPDATA 'DnsSwitch/settings.json'
 $runKey = 'HKCU:/Software/Microsoft/Windows/CurrentVersion/Run'
 $uninstallKey = 'HKCU:/Software/Microsoft/Windows/CurrentVersion/Uninstall/LittleSurvival.DnsSwitch_is1'
 $link = Join-Path ([Environment]::GetFolderPath('Programs')) 'DNS Switch.lnk'
-function Get-Startup { Get-ItemPropertyValue -LiteralPath $runKey -Name 'DNS Switch' -ErrorAction SilentlyContinue }
+function Get-Startup {
+    [Microsoft.Win32.Registry]::GetValue('HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run', 'DNS Switch', $null)
+}
 if ((Test-Path $base) -or (Test-Path $settings) -or (Test-Path $link) -or (Test-Path $uninstallKey) -or (Get-Startup)) {
     throw 'Smoke testing requires a profile without an existing DNS Switch installation.'
 }
